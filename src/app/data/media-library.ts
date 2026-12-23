@@ -1,0 +1,141 @@
+import { AudioExhortation, PdfDocument, WP_UPLOADS } from '../braam-data';
+
+const u = (p: string) => encodeURI(`${WP_UPLOADS}/${p}`);
+
+// All 17 official church audio exhortations from /audio-exhortation/ (excludes 2015 theme demo)
+export const AUDIO_EXHORTATIONS: AudioExhortation[] = [
+  { id: 2895, title: 'Resisting false teaching', lang: 'EN', date: 'Apr 2021', url: u('2021/04/Resisting-false-teaching-online.mp3') },
+  { id: 2827, title: 'Have a good expectation of victory', lang: 'EN', date: 'Jan 2021', url: u('2021/01/Have-a-good-expectation-of-victo-1.mp3') },
+  { id: 2816, title: 'His Presence Makes You Successful', lang: 'EN', date: 'Jan 2021', url: u('2021/01/HisPresenceMakesYouSuccessful.mp3') },
+  { id: 2523, title: 'Our God Is The King Of kings', lang: 'EN', date: 'Jun 2020', url: u('2020/06/Our-God-is-The-King-of-Kings.mp3') },
+  { id: 2491, title: 'What’s The Volume Of Your Praise?', lang: 'EN', date: 'Jun 2020', url: u('2020/06/What-Is-The-Volume-Of-Your-Prais.mp3') },
+  { id: 2488, title: 'Let God Find You', lang: 'EN', date: 'Jun 2020', url: u('2020/06/Let-God-find-You.mp3') },
+  { id: 2476, title: 'Une Loi Qui Combat Ta Position', lang: 'FR', date: 'May 2020', url: u('2020/05/Une-Loi-Qui-Combat-Ta-Position-1.mp3') },
+  { id: 2475, title: 'The Importance Of Delegating', lang: 'EN', date: 'May 2020', url: u('2020/05/The-Importance-Of-Delegating.mp3') },
+  { id: 2474, title: 'Managing God’s Resources', lang: 'EN', date: 'May 2020', url: u('2020/05/Managing-Gods-Resources.mp3') },
+  { id: 2380, title: 'Your Position Will Bring Your Provision', lang: 'EN', date: 'May 2020', url: u('2020/05/Your-Position-Will-Bring-You-Pro.mp3') },
+  { id: 2379, title: 'Who is Your Provider?', lang: 'EN', date: 'May 2020', url: u('2020/05/Who-is-Your-Provider.mp3') },
+  { id: 2378, title: 'Who do You say Jesus Is?', lang: 'EN', date: 'May 2020', url: u('2020/05/Who-do-You-Say-Jesus-Is.mp3') },
+  { id: 2377, title: 'The Power of Testimony', lang: 'EN', date: 'May 2020', url: u('2020/05/The-Power-of-Testimony.mp3') },
+  { id: 2376, title: 'Qui est ton pourvoyeur?', lang: 'FR', date: 'May 2020', url: u('2020/05/Qui-est-ton-Pourvoyeur.mp3') },
+  { id: 2375, title: 'Praise Him While You Wait', lang: 'EN', date: 'May 2020', url: u('2020/05/Praise-Him-While-You-Wait.mp3') },
+  { id: 2374, title: 'Do Not Lose Sight of God’s promises', lang: 'EN', date: 'May 2020', url: u('2020/05/Do-not-lose-Sight-of-God-s-Promi.mp3') },
+  { id: 2373, title: 'Be Real With God', lang: 'EN', date: 'May 2020', url: u('2020/05/Be-Real-With-God.mp3') }
+];
+
+export const OFFICIAL_VIDEOS = [
+  { id: 5719, title: 'The Year of Establishment (2026)', date: 'Jan 2026', url: u('2026/01/The-Year-of-Establishment-2026-1.mp4') },
+  { id: 4900, title: 'Welcome to 2025', date: 'Jan 2025', url: u('2025/01/WhatsApp-Video-2025-01-02-at-12.35.37-1.mp4') },
+  { id: 4638, title: 'Welcome to 2024', date: 'Jan 2024', url: u('2024/01/WELCOME-TO-2024-1.mp4') },
+  { id: 3417, title: 'BRAAM Family Welcome (2023)', date: 'Jan 2023', url: u('2023/01/welcome.mp4') },
+  { id: 3393, title: 'BRAAM Family Announcement (Jan 2023)', date: 'Jan 2023', url: u('2023/01/WhatsApp-Video-2023-01-18-at-17.29.42.mp4') }
+] as const;
+
+// Compact [id, date, title, uploadPath, postId?] for all 92 PDFs from wp/v2/media?mime_type=application/pdf
+const RAW_PDFS: [number, string, string, string, number?][] = [
+  [5705, '2026-01-08', 'Day 1 – Vision & Mission (BF_WC)', '2026/01/Day-1-BF_WC-1_compressed.pdf', 5673],
+  [4063, '2023-03-30', 'The Urgency of God’s Call', '2023/03/The-Urgency-of-God.pdf', 4057],
+  [4059, '2023-03-30', 'Where are you now', '2023/03/Where-are-you-now.pdf', 4060],
+  [4054, '2023-03-30', 'The New Shape: Don’t Be Shaped By The World', '2023/03/The-New-Shape-Dont-Be-Shaped-By-The-World.pdf', 4053],
+  [4050, '2023-03-30', 'The Gift of Tongues', '2023/03/The-Gift-of-Tongues.pdf', 4049],
+  [4046, '2023-03-30', 'The Book Of Esther', '2023/03/The-Book-Of-Esther.pdf', 4045],
+  [4042, '2023-03-30', 'Prayer: Location, Allocation and Action', '2023/03/Prayer-Location-Allocation-and-Action.pdf', 4041],
+  [4038, '2023-03-30', 'Living In The Now With Jesus', '2023/03/Living-In-The-Now-With-Jesus.pdf', 4037],
+  [4033, '2023-03-30', 'Humility vs Pride', '2023/03/Humility-vs-Pride.pdf', 4032],
+  [4029, '2023-03-30', 'How The Enemy Comes To Men', '2023/03/How-The-Enemy-Comes-To-Men.pdf', 4028],
+  [4025, '2023-03-30', 'Dangers of an Unrenewed Mind', '2023/03/Dangers-of-an-Unrenewed-mind.pdf', 4024],
+  [4021, '2023-03-30', 'Behold and Become', '2023/03/Behold-and-Become.pdf', 4020],
+  [4011, '2023-03-30', 'Approaching God Without Pretence', '2023/03/Approaching-God-Without-Pretence.pdf', 4010],
+  [3294, '2022-11-11', 'Shaped to be filled by The Almighty God', '2022/11/Shaped-to-be-filled-by-The-Almighty-God_CAMPBRAAMF.pdf', 3293],
+  [3289, '2022-11-11', 'Focus on Redemption', '2022/11/Focus-on-Redemption_CAMPBRAAMF.pdf', 3288],
+  [3285, '2022-11-11', 'Did You Open the Package, What Do You Have in Christ', '2022/11/Did-You-Open-the-Package-What-Do-You-Have-in-Christ_CAMPBRAAMF.pdf', 3284],
+  [3281, '2022-11-11', 'Created in Adam, Recreated in Jesus', '2022/11/Created-in-Adam-Recreated-in-Jesus_CAMPBRAAMF.pdf', 3280],
+  [3148, '2022-06-12', 'The Principles Of Giving', '2022/06/The-Principles-Of-Giving.pdf', 3147],
+  [3144, '2022-06-12', 'The Increase', '2022/06/The-Increase-min.pdf', 3143],
+  [3140, '2022-06-12', 'How to manage God’s resources', '2022/06/How-to-manage-Gods-resources-min.pdf', 3137],
+  [3134, '2022-06-12', 'You Are God’s Project Manager', '2022/06/You-Are-Gods-Project-Manager.pdf', 3133],
+  [3130, '2022-06-12', 'The Cost of following Jesus', '2022/06/The-Cost-of-following-Jesus.pdf', 3129],
+  [3125, '2022-06-12', 'Commitment, Patience and Service (Part 1)', '2022/06/Commitment-Patience-and-Service-Part-1.pdf', 3123],
+  [3109, '2022-03-08', 'Braam Family Presentation (Organigram, 56 pages)', '2022/03/Braam-Family-Presentation-1-min.pdf'],
+  [3104, '2022-03-05', 'Give More Out of Your Discomfort', '2022/03/GIVE-MORE-OUT-OF-YOUR-DISCOMFORT-min.pdf', 3103],
+  [3100, '2022-03-05', 'Prayer and the Fulfillment', '2022/03/PRAYER-AND-THE-FULFILLMENT-min.pdf', 3099],
+  [3096, '2022-03-05', 'Spiritual Growth', '2022/03/SPIRITUAL-GROWTH-min.pdf', 3095],
+  [3091, '2022-02-27', 'Faith is a Shield', '2022/02/FAITH-IS-A-SHIELD-min.pdf', 3090],
+  [3085, '2022-01-23', 'Armor of God', '2022/01/ARMOR-OF-GOD-min.pdf', 3081],
+  [3078, '2022-01-23', 'Change is a Part of Life', '2022/01/CHANGE-IS-A-PART-OF-LIFE.pdf', 3077],
+  [3074, '2022-01-23', 'The Veil Prevents Us From Accessing The Truth', '2022/01/THE-VEIL-PREVENTS-US-FROM-ACCESSING-THE-TRUTH-min.pdf', 3072],
+  [3069, '2022-01-23', 'Faith', '2022/01/FAITH-min.pdf', 3068],
+  [3065, '2022-01-23', 'The Sword of Spirit', '2022/01/THE-SWORD-OF-SPIRIT-min.pdf', 3063],
+  [3060, '2022-01-23', 'Submission to Authority', '2022/01/SUBMISSION-TO-AUTHORITY-min.pdf', 3058],
+  [3055, '2022-01-23', 'Eternity', '2022/01/ETERNITY.pdf', 3054],
+  [3029, '2021-10-24', 'Know How God Speaks To You', '2021/10/Know-How-God-Speaks-To-You-min.pdf', 3028],
+  [3025, '2021-10-24', 'How To Keep Communion With God', '2021/10/How-To-Keep-Communion-With-God.pdf', 3024],
+  [3021, '2021-10-24', 'Divine Nature', '2021/10/Divine-Nature.pdf', 3020],
+  [2968, '2021-06-26', 'Keeping Communion With God [through our leaders]', '2021/06/Keeping-Communion-With-God-through-our-leaders.pdf', 2967],
+  [2961, '2021-06-25', 'Christian Journey', '2021/06/Christian-Journey.pdf', 2960],
+  [2944, '2021-06-05', 'The Word Of God As The Source Of Life', '2021/06/The-Word-Of-God-As-The-Source-Of-Life.pdf', 2943],
+  [2941, '2021-06-05', 'The Call To The Mountain', '2021/06/The-Call-To-The-Mountain.pdf', 2940],
+  [2937, '2021-06-05', 'Inner Attack', '2021/06/Inner-Attack.pdf', 2936],
+  [2932, '2021-06-05', 'The Importance of the Kingdom of God', '2021/05/THE-IMPORTANCE-OF-THE-KINGDOM-OF-GOD.pdf', 2930],
+  [2926, '2021-05-20', 'Keep The Zeal', '2021/05/Keep-The-Zeal-min.pdf', 2925],
+  [2922, '2021-05-20', 'Meditation on Psalm 23', '2021/05/Meditation-on-Psalm-23.pdf', 2921],
+  [2916, '2021-05-06', 'Keep Your Hands Lifted', '2021/05/Keep-Your-Hands-Lifted.pdf', 2915],
+  [2912, '2021-05-06', 'Hearing From God, Guided By God', '2021/05/Hearing-From-God-Guided-By-God.pdf', 2911],
+  [2878, '2021-03-25', 'You Are At The Right Place', '2021/03/You-Are-At-The-Right-Place-min.pdf', 2877],
+  [2873, '2021-03-12', 'The Truth Will Set You Free', '2021/03/The-TRUTH-Will-Set-You-Free-min.pdf', 2872],
+  [2869, '2021-03-12', 'Our Spiritual Blessings (Part 2)', '2021/03/Our-Spiritual-Blessings-Part-2-min.pdf', 2867],
+  [2863, '2021-03-12', 'Everything We Need Is In The Glory Of God', '2021/03/Everything-We-Need-Is-In-The-Glory-Of-God-min.pdf', 2861],
+  [2857, '2021-02-23', 'Our Spiritual Blessings (Part 1)', '2021/02/Our-Spiritual-Blessings-part-1-min.pdf', 2856],
+  [2851, '2021-02-13', 'How To Grow In Discipline', '2021/02/How-To-Grow-In-Discipline-min.pdf', 2850],
+  [2842, '2021-02-06', 'Being Effective In The Kingdom Of God', '2021/02/Being-Effective-In-The-Kingdom-Of-God-min.pdf', 2841],
+  [2835, '2021-02-01', 'The Blessings And Promises', '2021/02/The-Blessings-And-Promises_compressed.pdf', 2834],
+  [2831, '2021-02-01', 'Do Not Miss The Rain', '2021/02/Do-Not-Miss-The-Rain_compressed.pdf', 2830],
+  [2820, '2021-01-27', 'How Does Faith Become A Lifestyle', '2021/01/How-Does-FAITH-Become-A-Lifestyle.pdf', 2819],
+  [2789, '2020-12-07', 'How To Grow In Your Service To God', '2020/12/How-To-Grow-In-Your-Service-To-God-min.pdf', 2788],
+  [2785, '2020-12-07', 'The Importance Of Prayer', '2020/12/The-Importance-Of-Prayer-min.pdf', 2784],
+  [2781, '2020-12-07', 'Fellowship', '2020/12/Fellowship-min.pdf', 2780],
+  [2776, '2020-11-16', 'Remembering God', '2020/11/Remembering-God-min.pdf', 2775],
+  [2772, '2020-11-16', 'Meet-Walk-Become', '2020/11/MEET-WALK-BECOME-min.pdf', 2771],
+  [2768, '2020-11-16', 'Avoid Being Stubborn', '2020/11/Avoid-Being-Stubborn-min.pdf', 2767],
+  [2709, '2020-10-24', 'Understanding Faith', '2020/10/Understanding-FAITH-min.pdf', 2710],
+  [2708, '2020-10-24', 'The Just Shall Live By Faith', '2020/10/The-Just-Shall-Live-By-Faith-min.pdf', 2713],
+  [2707, '2020-10-24', 'God Can Change His Method But Never His Purpose', '2020/10/God-Can-Change-His-Method-But-Never-His-Purpose-min.pdf', 2716],
+  [2706, '2020-10-24', 'Go Beyond The Form Of This World', '2020/10/Go-Beyond-The-Form-Of-This-World-min.pdf', 2721],
+  [2705, '2020-10-24', 'Giving By Faith Is Sowing', '2020/10/Giving-By-Faith-Is-Sowing-min.pdf', 2724],
+  [2698, '2020-10-14', 'How Do You Rest In God', '2020/10/How-Do-You-Rest-In-God-min.pdf', 2694],
+  [2697, '2020-10-14', 'A Shaped Character', '2020/10/A-Shaped-Character-min.pdf', 2701],
+  [2685, '2020-10-02', 'Part 2: The Provider That Masters Times And Circumstances', '2020/10/Part-2-The-Provider-That-Masters-Times-And-Circumstances-min.pdf', 2690],
+  [2684, '2020-10-02', 'Part 1: Position Yourself in the Presence of God', '2020/10/Part-1-Position-Yourself-in-the-Presence-of-God-min.pdf', 2686],
+  [2612, '2020-08-19', 'You Have The King of Kings', '2020/08/You-Have-The-King-of-kings.pdf', 2616],
+  [2611, '2020-08-19', 'Gatherings', '2020/08/Gartherings.pdf', 2613],
+  [2588, '2020-08-07', 'What Causes You To Fear', '2020/08/What-causes-you-to-FEAR.pdf', 2589],
+  [2581, '2020-07-29', 'Being United', '2020/07/BEING-UNITED-min.pdf', 2582],
+  [2577, '2020-07-07', 'Doing Things the Jesus Way', '2020/07/Doing-Things-the-JESUS-WAY-min-1.pdf', 2575],
+  [2576, '2020-07-07', 'Doing Things the Jesus Way (Alt PDF)', '2020/07/Doing-Things-the-JESUS-WAY-min.pdf'],
+  [2517, '2020-06-30', 'Great Vessels of Honor', '2020/06/Great-Vessels-of-Honor-min-1.pdf', 2503],
+  [2497, '2020-06-23', 'Seeking God', '2020/06/SEEKING-GOD.pdf', 2496],
+  [2486, '2020-06-01', 'What’s The Volume Of Your Praise', '2020/06/What’s-The-Volume-Of-Your-Praise.pdf', 2481],
+  [2468, '2020-05-25', 'The Importance of Others', '2020/05/The-importance-of-Others.pdf', 2466],
+  [2460, '2020-05-18', 'Be a Blessing to Others', '2020/05/Be-a-Blessing-to-Others.pdf', 2461],
+  [2391, '2020-05-11', 'Your Position will bring your Provision', '2020/05/Your-Position-will-bring-your-Provision.pdf', 2390],
+  [2384, '2020-05-09', 'Surrender to God and be Renewed in Your Mind', '2020/03/SURRENDER-TO-GOD-AND-BE-RENEWED-IN-YOUR-MIND.pdf', 1111],
+  [2369, '2020-05-04', 'Be Real With God', '2020/05/BE-REAL-WITH-GOD.pdf', 2361],
+  [2298, '2020-04-27', 'Who is your provider', '2020/04/Who-is-your-provider.pdf', 2297],
+  [1177, '2020-04-20', 'One Encounter Forever Changed', '2020/04/One.pdf', 1178],
+  [1165, '2020-04-13', 'Where are you looking for God', '2020/04/Where-are-you-loooking-for-God.pdf', 1164],
+  [1154, '2020-04-08', 'It is the time to check your Testimony', '2020/04/It-is-the-time-to-check-your-TESTIMONY-compressed.pdf', 1119],
+  [1152, '2020-04-08', 'It is the time to check your Testimony (Full)', '2020/04/It-is-the-time-to-check-your-TESTIMONY-2-2.pdf']
+];
+
+export const PDF_LIBRARY: PdfDocument[] = RAW_PDFS.map(([id, date, title, path]) => ({
+  id,
+  date,
+  title,
+  url: u(path)
+}));
+
+export const PDF_BY_POST_ID: Record<number, string> = Object.fromEntries(
+  RAW_PDFS.filter((r): r is [number, string, string, string, number] => typeof r[4] === 'number').map(
+    r => [r[4], u(r[3])]
+  )
+);

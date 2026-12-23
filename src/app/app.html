@@ -1,34 +1,465 @@
-<a class="skip-link" href="#main">{{isFrench ? 'Aller au contenu principal' : 'Skip to main content'}}</a>
-<header class="site-header">
+<a class="skip-link" href="#main-content">
+  {{ state.isFrench() ? 'Aller au contenu principal' : 'Skip to main content' }}
+</a>
+
+<header class="site-header" [class.is-scrolled]="scrolled()" [class.has-accent-rule]="scrolled() || !isHome()">
   <div class="header-inner">
+    <!-- Left Navigation Zone -->
+    <div class="header-left">
+      <button type="button" class="icon-btn mobile-menu-btn"
+              [attr.aria-label]="state.isFrench() ? 'Ouvrir le menu' : 'Open navigation menu'"
+              [attr.aria-expanded]="menuOpen()"
+              (click)="menuOpen.set(!menuOpen())">
+        <app-icon [name]="menuOpen() ? 'x' : 'menu'" [size]="21" />
+      </button>
+
+      <nav class="primary-nav" aria-label="Main navigation">
+        <div class="nav-dropdown" [class.expanded]="openDropdown() === 'gather'">
+          <button type="button" class="nav-trigger" (click)="toggleDropdown('gather', $event)" [attr.aria-expanded]="openDropdown() === 'gather'">
+            {{ state.isFrench() ? 'Rencontres' : 'Gather' }}
+            <app-icon name="chevron-down" [size]="14" />
+          </button>
+          <div class="dropdown-menu">
+            <a routerLink="/schedule" (click)="closeNav()">
+              <app-icon name="calendar" [size]="16" />
+              <span><strong>{{ state.isFrench() ? 'Horaires hebdomadaires' : 'Weekly Schedule' }}</strong><small>{{ state.isFrench() ? 'Dim 10h · Lun 18h' : 'Sun 10:00 · Mon 18:00' }}</small></span>
+            </a>
+            <a routerLink="/shop" [queryParams]="{ filter: 'Tickets' }" (click)="closeNav()">
+              <app-icon name="ticket" [size]="16" />
+              <span><strong>Carols At Night</strong><small>{{ state.isFrench() ? 'Lun 21 déc. 2026 · R250' : 'Mon 21 Dec 2026 · R250' }}</small></span>
+            </a>
+            <a routerLink="/camp" (click)="closeNav()">
+              <app-icon name="flame" [size]="16" />
+              <span><strong>Camp – Anchored</strong><small>{{ state.isFrench() ? 'Camp de printemps 2026' : 'Spring Camp 2026 (1–4 Sep)' }}</small></span>
+            </a>
+            <a routerLink="/join" (click)="closeNav()">
+              <app-icon name="users" [size]="16" />
+              <span><strong>{{ state.isFrench() ? 'Rejoindre la famille' : 'Join the Family' }}</strong><small>{{ state.isFrench() ? 'Formulaire d’inscription' : 'Visitor & member form' }}</small></span>
+            </a>
+            <a routerLink="/contact" (click)="closeNav()">
+              <app-icon name="map-pin" [size]="16" />
+              <span><strong>{{ state.isFrench() ? 'Planifier une visite' : 'Plan a Visit' }}</strong><small>Cresta, Randburg</small></span>
+            </a>
+          </div>
+        </div>
+
+        <div class="nav-dropdown" [class.expanded]="openDropdown() === 'preachings'">
+          <button type="button" class="nav-trigger" (click)="toggleDropdown('preachings', $event)" [attr.aria-expanded]="openDropdown() === 'preachings'">
+            {{ state.isFrench() ? 'Prédications' : 'Preachings' }}
+            <app-icon name="chevron-down" [size]="14" />
+          </button>
+          <div class="dropdown-menu dropdown-wide dropdown-archive">
+            <div class="dropdown-group-label">{{ state.isFrench() ? 'Archives officielles (2019–2026)' : 'Official Archives (2019–2026)' }}</div>
+            <div class="dropdown-featured-grid">
+              <a routerLink="/preachings" class="dropdown-featured" (click)="closeNav()">
+                <app-icon name="book-open" [size]="16" />
+                <span><strong>{{ state.isFrench() ? 'Toutes les prédications' : 'All Preachings' }}</strong><small>{{ stats.posts }} posts · {{ stats.pdfDownloads }} PDFs</small></span>
+              </a>
+              <a routerLink="/audio" class="dropdown-featured" (click)="closeNav()">
+                <app-icon name="headphones" [size]="16" />
+                <span><strong>{{ state.isFrench() ? 'Exhortations audio' : 'Audio Exhortation' }}</strong><small>{{ stats.audioExhortations }} MP3s · EN &amp; FR</small></span>
+              </a>
+              <a routerLink="/quotes" class="dropdown-featured" (click)="closeNav()">
+                <app-icon name="quote" [size]="16" />
+                <span><strong>{{ state.isFrench() ? 'Galerie de citations' : 'Quotes Gallery' }}</strong><small>{{ stats.quotes }} collections</small></span>
+              </a>
+              <a routerLink="/workers" class="dropdown-featured" (click)="closeNav()">
+                <app-icon name="award" [size]="16" />
+                <span><strong>{{ state.isFrench() ? 'Équipes & ouvriers' : 'Workers Teachings' }}</strong><small>Day 1 – Vision &amp; Mission</small></span>
+              </a>
+            </div>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-group-label">{{ stats.categories }} {{ state.isFrench() ? 'catégories' : 'Categories' }}</div>
+            <div class="dropdown-cols dropdown-cols-3">
+              @for (cat of preachingCategories; track cat.id) {
+                <a class="dropdown-compact-link"
+                   [routerLink]="cat.route ?? '/preachings'"
+                   [queryParams]="cat.route ? null : { category: cat.slug }"
+                   (click)="closeNav()">
+                  <span>{{ cat.name }}</span>
+                  <small class="cat-count-chip">{{ cat.count }}</small>
+                </a>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-dropdown" [class.expanded]="openDropdown() === 'explore'">
+          <button type="button" class="nav-trigger" (click)="toggleDropdown('explore', $event)" [attr.aria-expanded]="openDropdown() === 'explore'">
+            {{ state.isFrench() ? 'Découvrir' : 'Explore' }}
+            <app-icon name="chevron-down" [size]="14" />
+          </button>
+          <div class="dropdown-menu">
+            <a routerLink="/about" (click)="closeNav()">
+              <app-icon name="home" [size]="16" />
+              <span><strong>{{ state.isFrench() ? 'À propos' : 'About Us' }}</strong><small>{{ state.isFrench() ? 'Fondée en 2009' : 'Founded 2009 · Global 2023' }}</small></span>
+            </a>
+            <a routerLink="/vision" (click)="closeNav()">
+              <app-icon name="compass" [size]="16" />
+              <span><strong>{{ state.isFrench() ? 'Vision & Mission' : 'Vision & Mission' }}</strong><small>2026: Year of Establishment</small></span>
+            </a>
+            <a routerLink="/organigram" (click)="closeNav()">
+              <app-icon name="layers" [size]="16" />
+              <span><strong>{{ state.isFrench() ? 'Organigramme' : 'Organigram' }}</strong><small>{{ stats.organigramPages }}-page official PDF</small></span>
+            </a>
+            <a routerLink="/testimonies" (click)="closeNav()">
+              <app-icon name="sparkles" [size]="16" />
+              <span><strong>{{ state.isFrench() ? 'Témoignages' : 'Testimonies' }}</strong><small>{{ stats.testimonies }} {{ state.isFrench() ? 'récits complets' : 'full stories' }}</small></span>
+            </a>
+            <a routerLink="/blog" (click)="closeNav()">
+              <app-icon name="file-text" [size]="16" />
+              <span><strong>{{ state.isFrench() ? 'Réflexions & Blog' : 'Blog & Reflections' }}</strong><small>{{ state.isFrench() ? 'Derniers messages & vidéos' : 'Latest posts & 5 videos' }}</small></span>
+            </a>
+            <a routerLink="/connect" (click)="closeNav()">
+              <app-icon name="globe" [size]="16" />
+              <span><strong>{{ state.isFrench() ? 'Réseaux sociaux' : 'Connect Everywhere' }}</strong><small>Facebook, YouTube, Spotify…</small></span>
+            </a>
+          </div>
+        </div>
+
+        <a routerLink="/shop" routerLinkActive="nav-active" class="nav-link" (click)="closeNav()">
+          {{ state.isFrench() ? 'Boutique' : 'Shop' }}
+          @if (state.cartCount() > 0) {
+            <span class="mini-pill-badge">{{ state.cartCount() }}</span>
+          }
+        </a>
+      </nav>
+    </div>
+
+    <!-- Center Brand Zone (Homes.com signature centered wordmark) -->
     <a routerLink="/" class="brand" (click)="closeNav()" aria-label="BRAAM Family home">
-<img class="brand-logo" src="/images/official-braam-logo.png" width="798" height="182" decoding="async" alt="BRAAM Family — A Fire Fellowship">
+      <img class="brand-logo" [src]="media.logo2026" (error)="onLogoError($event)" alt="BRAAM Family — A Fire Fellowship">
     </a>
-    <button class="mobile-menu" aria-label="Toggle navigation" [attr.aria-expanded]="menuOpen" (click)="menuOpen = !menuOpen"><i></i><i></i></button>
-    <nav class="primary-nav" [class.open]="menuOpen" aria-label="Main navigation">
-      <a routerLink="/" routerLinkActive="nav-active" [routerLinkActiveOptions]="{exact:true}" (click)="closeNav()">{{isFrench ? 'Accueil' : 'Home'}}</a>
-      <a routerLink="/shop" routerLinkActive="nav-active" (click)="closeNav()">{{isFrench ? 'Boutique' : 'Shop'}}</a>
-      <div class="nav-dropdown" [class.expanded]="openDropdown === 'preachings'"><button (click)="toggleDropdown('preachings')" [attr.aria-expanded]="openDropdown === 'preachings'" aria-haspopup="menu">{{isFrench ? 'Prédications' : 'Preachings'}} <span aria-hidden="true">⌄</span></button><div class="dropdown-menu"><a routerLink="/preachings" (click)="closeNav()">{{isFrench ? 'Toutes les prédications' : 'All Preachings'}}</a><a href="https://www.braamfamily.co.za/category/christ-me-and-others/" target="_blank" rel="noopener noreferrer" (click)="closeNav()">Christ, Me and Others</a><a href="https://www.braamfamily.co.za/category/essentials/" target="_blank" rel="noopener noreferrer" (click)="closeNav()">Essentials</a><a href="https://www.braamfamily.co.za/category/look-to-god/" target="_blank" rel="noopener noreferrer" (click)="closeNav()">Look To God</a><a href="https://www.braamfamily.co.za/category/management/" target="_blank" rel="noopener noreferrer" (click)="closeNav()">Management</a><a href="https://www.braamfamily.co.za/category/the-faith-lifestyle/" target="_blank" rel="noopener noreferrer" (click)="closeNav()">The Faith Lifestyle</a><a href="https://www.braamfamily.co.za/category/the-new-shape/" target="_blank" rel="noopener noreferrer" (click)="closeNav()">The New Shape</a><a href="https://www.braamfamily.co.za/category/to-be-like-christ/" target="_blank" rel="noopener noreferrer" (click)="closeNav()">To Be Like Christ</a><a href="https://www.braamfamily.co.za/category/walking-with-god/" target="_blank" rel="noopener noreferrer" (click)="closeNav()">Walking with God</a><a href="https://www.braamfamily.co.za/category/quotes/" target="_blank" rel="noopener noreferrer" (click)="closeNav()">Quotes</a><a href="https://www.braamfamily.co.za/category/audio-exhortation/" target="_blank" rel="noopener noreferrer" (click)="closeNav()">Audio Exhortation</a></div></div>
-      <a routerLink="/workers" routerLinkActive="nav-active" (click)="closeNav()">{{isFrench ? 'Enseignements des équipes' : 'Workers Teachings'}}</a>
-      <div class="nav-dropdown" [class.expanded]="openDropdown === 'about'"><button (click)="toggleDropdown('about')" [attr.aria-expanded]="openDropdown === 'about'" aria-haspopup="menu">{{isFrench ? 'À propos' : 'About Us'}} <span aria-hidden="true">⌄</span></button><div class="dropdown-menu"><a routerLink="/about" routerLinkActive="nav-active" (click)="closeNav()">{{isFrench ? 'Notre histoire' : 'About Us'}}</a><a routerLink="/organigram" routerLinkActive="nav-active" (click)="closeNav()">{{isFrench ? 'Organigramme BRAAM Family' : 'BRAAM Family Organigram'}}</a></div></div>
-      <div class="nav-dropdown" [class.expanded]="openDropdown === 'contact'"><button (click)="toggleDropdown('contact')" [attr.aria-expanded]="openDropdown === 'contact'" aria-haspopup="menu">{{isFrench ? 'Contact' : 'Contact Us'}} <span aria-hidden="true">⌄</span></button><div class="dropdown-menu"><a routerLink="/contact" routerLinkActive="nav-active" (click)="closeNav()">{{isFrench ? 'Nous contacter' : 'Contact Us'}}</a><a routerLink="/join" (click)="closeNav()">{{isFrench ? 'Formulaire d’inscription' : 'Registration Form'}}</a></div></div>
-      <a class="donate-nav" routerLink="/donate" routerLinkActive="nav-active" (click)="closeNav()">{{isFrench ? 'Faire un don' : 'Donations'}}</a>
-      <a routerLink="/testimonies" routerLinkActive="nav-active" (click)="closeNav()">{{isFrench ? 'Témoignages' : 'Testimonies'}}</a>
-      <div class="preference-actions"><button type="button" (click)="toggleTheme()" [attr.aria-label]="isLight ? (isFrench ? 'Passer au thème sombre' : 'Switch to dark theme') : (isFrench ? 'Passer au thème clair' : 'Switch to light theme')">{{isLight ? '☾' : '☼'}} {{isLight ? (isFrench ? 'Mode sombre' : 'Dark mode') : (isFrench ? 'Mode clair' : 'Light mode')}}</button><button type="button" (click)="toggleLanguage()" [attr.aria-label]="isFrench ? 'Passer en anglais' : 'Switch to French'">{{isFrench ? 'FR · Français' : 'EN · English'}}</button></div>
-    </nav>
+
+    <!-- Right Utility Zone -->
+    <div class="header-right">
+      @if (showCompactSearch()) {
+        <button type="button" class="header-search-pill desktop-only" (click)="openSearchModal()"
+                [attr.aria-label]="state.isFrench() ? 'Rechercher sur le site' : 'Search BRAAM Family'">
+          <app-icon name="search" [size]="14" />
+          <span>{{ state.isFrench() ? 'Rechercher…' : 'Search 231+ items…' }}</span>
+          <kbd>⌘K</kbd>
+        </button>
+      }
+
+      <a routerLink="/donate" routerLinkActive="nav-active" class="nav-link nav-give desktop-only" (click)="closeNav()">
+        {{ state.isFrench() ? 'Donner' : 'Give' }}
+      </a>
+
+      <a routerLink="/contact" routerLinkActive="nav-active" class="nav-link desktop-only" (click)="closeNav()">
+        {{ state.isFrench() ? 'Contact' : 'Contact' }}
+      </a>
+
+      <button type="button" class="icon-btn mobile-search-btn" (click)="openSearchModal()"
+              [attr.aria-label]="state.isFrench() ? 'Rechercher' : 'Search'">
+        <app-icon name="search" [size]="19" />
+      </button>
+
+      <button type="button" class="icon-btn saved-btn" (click)="openSavedDrawer()"
+              [attr.aria-label]="state.isFrench() ? 'Voir vos favoris' : 'Open saved items'">
+        <app-icon name="heart" [size]="19" [filled]="state.savedCount() > 0" [class.heart-active]="state.savedCount() > 0" />
+        @if (state.savedCount() > 0) {
+          <span class="icon-badge">{{ state.savedCount() }}</span>
+        }
+      </button>
+
+      <button type="button" class="lang-btn desktop-only" (click)="state.toggleLanguage()"
+              [attr.aria-label]="state.isFrench() ? 'Switch to English' : 'Passer en français'">
+        <app-icon name="globe" [size]="15" />
+        <span>{{ state.isFrench() ? 'FR' : 'EN' }}</span>
+      </button>
+
+      <button type="button" class="icon-btn desktop-only" (click)="state.toggleTheme()"
+              [attr.aria-label]="state.isDark() ? (state.isFrench() ? 'Passer au mode clair' : 'Switch to light mode') : (state.isFrench() ? 'Passer au mode sombre' : 'Switch to dark mode')">
+        <app-icon [name]="state.isDark() ? 'sun' : 'moon'" [size]="18" />
+      </button>
+
+      <a routerLink="/join" class="header-cta desktop-only" (click)="closeNav()">
+        {{ state.isFrench() ? 'Rejoindre' : 'Join Us' }}
+      </a>
+    </div>
   </div>
 </header>
-<router-outlet />
-@if (errors.message(); as notice) {
-  <div class="error-notice" role="alert" aria-live="assertive"><span>{{ notice }}</span><button type="button" (click)="errors.dismiss()" [attr.aria-label]="isFrench ? 'Fermer la notification' : 'Dismiss notification'">×</button></div>
-}
-<footer class="site-footer">
-  <div class="footer-main">
-    <div class="footer-brand-block"><a routerLink="/" class="brand"><img class="brand-logo" src="/images/official-braam-logo.png" width="798" height="182" decoding="async" alt="BRAAM Family — A Fire Fellowship"></a><p>Believers with a Renewed And Awakened Mindset — a Spirit-inspired movement passionate about spreading the Kingdom of God through connection, teaching, and outreach.</p><div class="footer-social"><a href="https://www.facebook.com/BraamFamily7/" aria-label="Facebook">f</a><a href="https://www.instagram.com/braam_fam/" aria-label="Instagram">◎</a><a href="https://www.youtube.com/channel/UC6g4CI4Ib6JW_NuoAc5XMXA" aria-label="YouTube">▶</a><a href="https://open.spotify.com/show/4o9YuutAp0sVEt1dogYevS?si=4a4c0bcd6ddb4928" aria-label="Spotify">♫</a><a href="https://wa.link/veyygx" aria-label="WhatsApp">◉</a><a href="https://www.tiktok.com/@braamfamily" aria-label="TikTok">♪</a></div></div>
-    <div class="footer-column"><h4>{{isFrench ? 'NOTRE ÉGLISE' : 'WHO WE ARE'}}</h4><a routerLink="/about">{{isFrench ? 'À propos' : 'About Us'}}</a><a routerLink="/vision">{{isFrench ? 'Vision et mission' : 'Vision & Mission'}}</a><a routerLink="/organigram">{{isFrench ? 'Organigramme' : 'Organigram'}}</a><a routerLink="/schedule">{{isFrench ? 'Horaires' : 'Schedule'}}</a><a routerLink="/join">{{isFrench ? 'Inscription' : 'Register'}}</a></div>
-    <div class="footer-column"><h4>{{isFrench ? 'MÉDIAS' : 'MEDIA'}}</h4><a routerLink="/preachings">{{isFrench ? 'Prédications' : 'Preachings'}}</a><a routerLink="/workers">{{isFrench ? 'Enseignements des équipes' : 'Workers Teachings'}}</a><a routerLink="/blog">Blog</a><a routerLink="/testimonies">{{isFrench ? 'Témoignages' : 'Testimonies'}}</a></div>
-    <div class="footer-column"><h4>{{isFrench ? 'PARTICIPER' : 'GET INVOLVED'}}</h4><a routerLink="/donate">{{isFrench ? 'Faire un don' : 'Donate'}}</a><a routerLink="/shop">{{isFrench ? 'Boutique' : 'Shop'}}</a><a routerLink="/connect">{{isFrench ? 'Réseaux sociaux' : 'Social Media'}}</a><a routerLink="/contact">{{isFrench ? 'Nous contacter' : 'Contact Us'}}</a></div>
+
+<!-- Mobile Slide-Over Navigation Drawer -->
+@if (menuOpen()) {
+  <div class="drawer-backdrop" (click)="closeNav()">
+    <aside class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Navigation menu" (click)="$event.stopPropagation()">
+      <div class="drawer-top">
+        <span class="brand brand-compact">
+          <img class="brand-logo" [src]="media.logo2026" (error)="onLogoError($event)" alt="BRAAM Family">
+        </span>
+        <button type="button" class="icon-btn" (click)="closeNav()" aria-label="Close menu">
+          <app-icon name="x" [size]="20" />
+        </button>
+      </div>
+
+      <button type="button" class="drawer-search-trigger" (click)="openSearchModal()">
+        <app-icon name="search" [size]="16" />
+        <span>{{ state.isFrench() ? 'Rechercher 231 articles, boutique…' : 'Search 231 posts, audio, shop…' }}</span>
+      </button>
+
+      <div class="drawer-links">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" (click)="closeNav()">{{ state.isFrench() ? 'Accueil' : 'Home' }}</a>
+        <a routerLink="/schedule" routerLinkActive="active" (click)="closeNav()">{{ state.isFrench() ? 'Horaires & Cultes' : 'Weekly Schedule' }}</a>
+        <a routerLink="/shop" [queryParams]="{ filter: 'Tickets' }" (click)="closeNav()">Carols At Night (R250)</a>
+        <a routerLink="/camp" routerLinkActive="active" (click)="closeNav()">Camp – Anchored</a>
+        <div class="drawer-sep"></div>
+        <a routerLink="/preachings" routerLinkActive="active" (click)="closeNav()">{{ state.isFrench() ? 'Prédications (231)' : 'Preachings (231)' }}</a>
+        <a routerLink="/audio" routerLinkActive="active" (click)="closeNav()">{{ state.isFrench() ? 'Audio (17)' : 'Audio Exhortation (17)' }}</a>
+        <a routerLink="/quotes" routerLinkActive="active" (click)="closeNav()">{{ state.isFrench() ? 'Citations (29)' : 'Quotes (29)' }}</a>
+        <a routerLink="/workers" routerLinkActive="active" (click)="closeNav()">{{ state.isFrench() ? 'Enseignements des équipes' : 'Workers Teachings' }}</a>
+        <a routerLink="/testimonies" routerLinkActive="active" (click)="closeNav()">{{ state.isFrench() ? 'Témoignages (7)' : 'Testimonies (7)' }}</a>
+        <a routerLink="/blog" routerLinkActive="active" (click)="closeNav()">Blog &amp; Videos</a>
+        <a routerLink="/shop" routerLinkActive="active" (click)="closeNav()">
+          {{ state.isFrench() ? 'Boutique (48)' : 'Shop (48)' }}
+          @if (state.cartCount() > 0) { <span class="mini-pill-badge">{{ state.cartCount() }}</span> }
+        </a>
+        <div class="drawer-sep"></div>
+        <a routerLink="/about" routerLinkActive="active" (click)="closeNav()">{{ state.isFrench() ? 'À propos' : 'About Us' }}</a>
+        <a routerLink="/vision" routerLinkActive="active" (click)="closeNav()">Vision &amp; Mission</a>
+        <a routerLink="/organigram" routerLinkActive="active" (click)="closeNav()">{{ state.isFrench() ? 'Organigramme' : 'Organigram' }}</a>
+        <a routerLink="/connect" routerLinkActive="active" (click)="closeNav()">{{ state.isFrench() ? 'Réseaux sociaux' : 'Connect' }}</a>
+        <a routerLink="/contact" routerLinkActive="active" (click)="closeNav()">{{ state.isFrench() ? 'Contact' : 'Contact Us' }}</a>
+      </div>
+
+      <div class="drawer-actions">
+        <a routerLink="/join" class="btn btn-primary btn-full" (click)="closeNav()">
+          {{ state.isFrench() ? 'Rejoindre la famille' : 'Join the Family' }}
+        </a>
+        <a routerLink="/donate" class="btn btn-outline btn-full" (click)="closeNav()">
+          {{ state.isFrench() ? 'Faire un don' : 'Give & Partner' }}
+        </a>
+        <div class="drawer-prefs">
+          <button type="button" class="pref-chip" (click)="state.toggleLanguage()">
+            <app-icon name="globe" [size]="15" />
+            <span>{{ state.isFrench() ? 'Français (FR)' : 'English (EN)' }}</span>
+          </button>
+          <button type="button" class="pref-chip" (click)="state.toggleTheme()">
+            <app-icon [name]="state.isDark() ? 'sun' : 'moon'" [size]="15" />
+            <span>{{ state.isDark() ? (state.isFrench() ? 'Mode clair' : 'Light') : (state.isFrench() ? 'Mode sombre' : 'Dark') }}</span>
+          </button>
+        </div>
+      </div>
+    </aside>
   </div>
-  <div class="footer-contact"><span><span aria-hidden="true">📍</span> 286 Weltevreden Rd, Blackheath, Cresta, Randburg</span><span><span aria-hidden="true">◷</span> Sunday 10:00–12:30 · Monday 18:00–20:30</span><a href="mailto:info@braamfamily.co.za"><span aria-hidden="true">✉</span> info&#64;braamfamily.co.za</a><a href="tel:+27782291246"><span aria-hidden="true">⌕</span> +27 78 229 1246</a></div>
-  <div class="footer-bottom"><span>© 2026 BRAAM Family Church. All rights reserved.</span><span>Founded 2009 · Johannesburg, South Africa</span><span class="footer-legal"><a routerLink="/returns">{{isFrench ? 'Politique de retour' : 'Return Policy'}}</a> · <a routerLink="/privacy">{{isFrench ? 'Confidentialité' : 'Privacy Policy'}}</a></span><span class="footer-credit">Coded by Laurent Mbuyi — not AI</span></div>
+}
+
+<!-- Global Quick Search Modal -->
+@if (state.searchModalOpen()) {
+  <div class="modal-backdrop" (click)="closeSearchModal()">
+    <div class="search-modal" role="dialog" aria-modal="true" aria-label="Search BRAAM Family" (click)="$event.stopPropagation()">
+      <div class="search-modal-head">
+        <app-icon name="search" [size]="20" class="muted-icon" />
+        <input id="global-search-input" type="search"
+               [value]="modalQuery()" (input)="onModalInput($event)"
+               (keydown)="onModalKeydown($event)"
+               [placeholder]="state.isFrench() ? 'Rechercher parmi 231 prédications, 48 articles, 17 audios…' : 'Search 231 posts, 48 shop items, 17 audio exhortations, testimonies…'"
+               autocomplete="off">
+        @if (modalQuery()) {
+          <button type="button" class="icon-btn" (click)="modalQuery.set('')" aria-label="Clear search">
+            <app-icon name="x" [size]="16" />
+          </button>
+        }
+        <button type="button" class="kbd-esc" (click)="closeSearchModal()">ESC</button>
+      </div>
+
+      <div class="search-modal-body">
+        <div class="search-modal-label">
+          {{ modalQuery().trim() ? (state.isFrench() ? 'Résultats correspondants' : 'Matching results') : (state.isFrench() ? 'Accès rapides' : 'Quick destinations') }}
+        </div>
+        @if (modalResults().length) {
+          <ul class="search-results-list" role="listbox">
+            @for (item of modalResults(); track item.id; let i = $index) {
+              <li>
+                <button type="button" class="search-result-row"
+                        [class.is-active]="i === activeResultIndex()"
+                        (mouseenter)="activeResultIndex.set(i)"
+                        (click)="selectSearchItem(item)">
+                  <span class="result-icon"><app-icon [name]="item.icon" [size]="17" /></span>
+                  <span class="result-text">
+                    <strong>{{ item.title }}</strong>
+                    <small>{{ item.subtitle }}</small>
+                  </span>
+                  <span class="result-badge">{{ item.badge }}</span>
+                  <app-icon [name]="item.url ? 'arrow-up-right' : 'chevron-right'" [size]="15" class="muted-icon" />
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <div class="search-empty">
+            <p>{{ state.isFrench() ? 'Aucun résultat pour « ' + modalQuery() + ' ».' : 'No matches found for “' + modalQuery() + '”.' }}</p>
+            <button type="button" class="btn btn-outline btn-sm" (click)="modalQuery.set('')">
+              {{ state.isFrench() ? 'Effacer la recherche' : 'Reset search' }}
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Saved Items Slide-Over Drawer -->
+@if (state.savedDrawerOpen()) {
+  <div class="drawer-backdrop" (click)="state.savedDrawerOpen.set(false)">
+    <aside class="saved-drawer" role="dialog" aria-modal="true" aria-label="Saved items" (click)="$event.stopPropagation()">
+      <div class="drawer-top">
+        <div>
+          <h3>{{ state.isFrench() ? 'Vos favoris' : 'Saved' }}</h3>
+          <small>{{ state.savedCount() }} {{ state.isFrench() ? (state.savedCount() === 1 ? 'élément' : 'éléments') : (state.savedCount() === 1 ? 'item' : 'items') }}</small>
+        </div>
+        <button type="button" class="icon-btn" (click)="state.savedDrawerOpen.set(false)" aria-label="Close saved drawer">
+          <app-icon name="x" [size]="20" />
+        </button>
+      </div>
+
+      <div class="saved-list">
+        @for (item of state.savedItems(); track item.id) {
+          <div class="saved-row">
+            @if (item.image) {
+              <img [src]="item.image" [alt]="item.title" loading="lazy">
+            } @else {
+              <div class="saved-thumb-fallback"><app-icon name="heart" [size]="18" /></div>
+            }
+            <div class="saved-info">
+              @if (item.route) {
+                <button type="button" class="saved-title-link" (click)="navigateSaved(item.route)">{{ item.title }}</button>
+              } @else if (item.url) {
+                <a class="saved-title-link" [href]="item.url" target="_blank" rel="noopener noreferrer" (click)="state.savedDrawerOpen.set(false)">{{ item.title }}</a>
+              }
+              <small>{{ item.subtitle }}</small>
+            </div>
+            <button type="button" class="icon-btn" (click)="state.removeSaved(item.id)" aria-label="Remove saved item">
+              <app-icon name="trash" [size]="16" />
+            </button>
+          </div>
+        } @empty {
+          <div class="saved-empty">
+            <span class="saved-empty-icon"><app-icon name="heart" [size]="26" /></span>
+            <h4>{{ state.isFrench() ? 'Rien d’enregistré pour le moment' : 'Nothing saved yet' }}</h4>
+            <p>{{ state.isFrench() ? 'Cliquez sur le cœur sur un culte, une série ou un article de la boutique pour le retrouver ici.' : 'Tap the heart on any gathering, teaching, or shop item to keep it handy here.' }}</p>
+          </div>
+        }
+      </div>
+
+      @if (state.savedCount() > 0) {
+        <div class="saved-footer">
+          <button type="button" class="btn btn-outline btn-full" (click)="state.clearSaved()">
+            {{ state.isFrench() ? 'Tout effacer' : 'Clear saved list' }}
+          </button>
+        </div>
+      }
+    </aside>
+  </div>
+}
+
+<div id="main-content" class="route-stage">
+  <router-outlet />
+</div>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand-col">
+        <a routerLink="/" class="brand" aria-label="BRAAM Family home">
+          <img class="brand-logo" [src]="media.logo2026" (error)="onLogoError($event)" alt="BRAAM Family — A Fire Fellowship">
+        </a>
+        <p>
+          {{ state.isFrench()
+            ? 'Des croyants au regard renouvelé et éveillé — une communauté et académie spirituelle fondée en 2009 à Johannesburg par le Pasteur Elie Hamuli.'
+            : 'Believers with a Renewed And Awakened Mindset — a Spirit-inspired church and spiritual academy founded in 2009 in Johannesburg by Pastor Elie Hamuli.' }}
+        </p>
+        <div class="footer-social">
+          @for (s of socialLinks; track s.name) {
+            <a [href]="s.href" target="_blank" rel="noopener noreferrer" [attr.aria-label]="s.name" class="social-circle">
+              <app-icon [name]="s.icon" [size]="16" />
+            </a>
+          }
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>{{ state.isFrench() ? 'Qui sommes-nous' : 'Who We Are' }}</h4>
+        <a routerLink="/about">{{ state.isFrench() ? 'Notre histoire' : 'About Us' }}</a>
+        <a routerLink="/vision">{{ state.isFrench() ? 'Vision & Mission' : 'Vision & Mission' }}</a>
+        <a routerLink="/organigram">{{ state.isFrench() ? 'Organigramme' : 'Organigram (56p PDF)' }}</a>
+        <a routerLink="/schedule">{{ state.isFrench() ? 'Horaires hebdomadaires' : 'Weekly Schedule' }}</a>
+        <a routerLink="/join">{{ state.isFrench() ? 'Inscription' : 'Join the Family' }}</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>{{ state.isFrench() ? 'Médias & Parole' : 'Media & Word' }}</h4>
+        <a routerLink="/preachings">{{ state.isFrench() ? 'Prédications (231)' : 'Preachings (231)' }}</a>
+        <a routerLink="/audio">{{ state.isFrench() ? 'Audio (17 MP3)' : 'Audio Exhortation (17)' }}</a>
+        <a routerLink="/quotes">{{ state.isFrench() ? 'Citations (29)' : 'Quotes Gallery (29)' }}</a>
+        <a routerLink="/workers">{{ state.isFrench() ? 'Enseignements des équipes' : 'Workers Teachings' }}</a>
+        <a routerLink="/testimonies">{{ state.isFrench() ? 'Témoignages (7)' : 'Testimonies (7)' }}</a>
+        <a routerLink="/blog">Blog &amp; Videos</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>{{ state.isFrench() ? 'Participer' : 'Get Involved' }}</h4>
+        <a routerLink="/shop" [queryParams]="{ filter: 'Tickets' }">Carols At Night (21 Dec)</a>
+        <a routerLink="/camp">Camp – Anchored 2026</a>
+        <a routerLink="/shop">{{ state.isFrench() ? 'Boutique officielle (48)' : 'Official Shop (48)' }}</a>
+        <a routerLink="/donate">{{ state.isFrench() ? 'Faire un don' : 'Give & Partner' }}</a>
+        <a routerLink="/connect">{{ state.isFrench() ? 'Réseaux sociaux' : 'Social Media' }}</a>
+        <a routerLink="/contact">{{ state.isFrench() ? 'Nous contacter' : 'Contact Us' }}</a>
+      </div>
+    </div>
+
+    <div class="footer-meta-bar">
+      <a [href]="church.mapsUrl" target="_blank" rel="noopener noreferrer">
+        <app-icon name="map-pin" [size]="15" />
+        <span>{{ church.shortAddress }}</span>
+      </a>
+      <a routerLink="/schedule">
+        <app-icon name="clock" [size]="15" />
+        <span>{{ state.isFrench() ? 'Dimanche 10h00–12h30 · Lundi 18h00–20h30' : 'Sunday 10:00–12:30 · Monday 18:00–20:30' }}</span>
+      </a>
+      <a [href]="'mailto:' + church.email">
+        <app-icon name="mail" [size]="15" />
+        <span>{{ church.email }}</span>
+      </a>
+      <a [href]="church.phoneHref">
+        <app-icon name="phone" [size]="15" />
+        <span>{{ church.phone }}</span>
+      </a>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-legal-group">
+        <span>© 2026 BRAAM Family Church.</span>
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <span>{{ state.isFrench() ? 'Fondée en 2009 · Johannesburg' : 'Founded 2009 · Johannesburg, South Africa' }}</span>
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <a routerLink="/returns">{{ state.isFrench() ? 'Retours' : 'Return Policy' }}</a>
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <a routerLink="/privacy">{{ state.isFrench() ? 'Confidentialité' : 'Privacy Policy' }}</a>
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <a routerLink="/terms">{{ state.isFrench() ? 'Conditions' : 'Terms & Conditions' }}</a>
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <span class="footer-credit">Coded by Laurent Mbuyi — not AI</span>
+      </div>
+
+      <div class="footer-utils">
+        <button type="button" class="footer-util-btn" (click)="state.toggleLanguage()">
+          <app-icon name="globe" [size]="15" />
+          <span>{{ state.isFrench() ? 'Français (FR)' : 'English (EN)' }}</span>
+        </button>
+        <button type="button" class="footer-util-btn" (click)="state.toggleTheme()">
+          <app-icon [name]="state.isDark() ? 'sun' : 'moon'" [size]="15" />
+          <span>{{ state.isDark() ? (state.isFrench() ? 'Clair' : 'Light') : (state.isFrench() ? 'Sombre' : 'Dark') }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
 </footer>
+
+@if (state.toastMessage(); as msg) {
+  <div class="toast-banner" role="status" aria-live="polite">
+    <app-icon name="check" [size]="15" />
+    <span>{{ msg }}</span>
+  </div>
+}
